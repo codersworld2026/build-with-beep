@@ -80,7 +80,7 @@ export async function familyReport(familyId: string, since: string): Promise<Kid
 /* ── The teacher's view ───────────────────────────────────────────────────── */
 
 /** The class page asks for these again and again, so they leave out the child's game and stickers. */
-type Basics = Pick<Kid, 'id' | 'nickname' | 'ageGroup' | 'buddy' | 'buddyColour' | 'timeZone' | 'lastSeenAt'> & { parentName: string; isDemo: boolean };
+type Basics = Pick<Kid, 'id' | 'nickname' | 'ageGroup' | 'buddy' | 'buddyColour' | 'timeZone' | 'lastSeenAt'> & { /** Or the name of the class, for a child the teacher added. */ parentName: string; isDemo: boolean; isClass: boolean };
 type Missions = { lessons: Pick<LessonProgress, 'lesson' | 'seconds' | 'tries' | 'completedAt'>[] };
 
 type Seen = {
@@ -174,7 +174,7 @@ const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toL
 export async function classReport({ find = '', page = 1 }: { find?: string; page?: number } = {}, now = new Date()): Promise<ClassReport> {
   const joined = await query<Basics>(
     `select k.id, k.nickname, k.age_group as "ageGroup", k.buddy, k.buddy_colour as "buddyColour", k.time_zone as "timeZone", k.last_seen_at as "lastSeenAt",
-       f.parent_name as "parentName", f.is_demo as "isDemo"
+       f.parent_name as "parentName", f.is_demo as "isDemo", f.is_class as "isClass"
      from kids k join families f on f.id = k.family_id order by k.created_at, k.id`,
   );
   /* Children who are here come first, in the order they joined so that nobody jumps about. Then whoever was here last. */
@@ -237,7 +237,7 @@ export async function kidTimeline(kidId: string, now = new Date()): Promise<{ ki
   const [today, [total], family, latest] = await Promise.all([
     doneToday([found], now),
     totalTime([kidId]),
-    queryOne<Pick<Basics, 'parentName' | 'isDemo'>>('select parent_name as "parentName", is_demo as "isDemo" from families where id = $1::uuid', [found.familyId]),
+    queryOne<Pick<Basics, 'parentName' | 'isDemo' | 'isClass'>>('select parent_name as "parentName", is_demo as "isDemo", is_class as "isClass" from families where id = $1::uuid', [found.familyId]),
     query<EventRow>(`select ${EVENT} from events where kid_id = $1::uuid order by created_at desc, id desc limit ${TIMELINE_LENGTH + 1}`, [kidId]),
   ]);
   if (!family) return null;

@@ -83,6 +83,7 @@ export default function PrivacyPage() {
 
         <Part title="How to delete it">
           <p>Sign in to your <Link href="/parents/report" className="link">report</Link>. Open the settings under a child&rsquo;s name to remove that child, or choose &ldquo;Delete my account&rdquo; at the bottom to remove everything. It goes straight away and can&rsquo;t be undone.</p>
+          <p>If a teacher added your child and gave them a card, you don&rsquo;t have an account here. Ask the teacher to show you what is kept, or to delete it. They should ask for your permission before they add your child.</p>
         </Part>
 
         <p>If you have a question about any of this, please ask the teacher who invited you.</p>

@@ -601,3 +601,64 @@ main:focus-visible,
     scroll-behavior: auto !important;
   }
 }
+
+/* ── Cards for a class ────────────────────────────────────────────────────── */
+
+html[data-cards] {
+  overflow: hidden;
+}
+
+.card-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow-y: auto;
+  background: #f4efff;
+  color: var(--color-ink);
+}
+
+.kid-card {
+  border: 2.5px dashed var(--color-ink);
+  border-radius: 1.1rem;
+  background: #fff;
+  padding: 1rem 1.1rem;
+  break-inside: avoid;
+}
+
+/* Only the cards go on the paper, six to a page, so they can be cut out. */
+@media print {
+  @page {
+    margin: 10mm;
+  }
+
+  html[data-cards] {
+    overflow: visible;
+    font-size: 13px;
+  }
+
+  html[data-cards] body > :not(.card-sheet),
+  .card-sheet-top {
+    display: none;
+  }
+
+  .card-sheet {
+    position: static;
+    overflow: visible;
+    background: none;
+  }
+
+  .card-sheet-cards {
+    display: block;
+    orphans: 1;
+    widows: 1;
+    max-width: none;
+    padding: 0;
+  }
+
+  .kid-card {
+    display: inline-block;
+    width: 48%;
+    margin: 0 1% 0.8rem 0;
+    vertical-align: top;
+  }
+}

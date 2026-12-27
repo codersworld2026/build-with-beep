@@ -15,6 +15,7 @@ import { heroUrl } from '@/lib/game/art';
 import { getLesson, LESSON_COUNT, LESSONS } from '@/lib/lessons';
 import { readerToday, requireTeacher } from '@/lib/session';
 import { signOutTeacher } from '../../actions';
+import { NewCards, RemoveForGood } from '../../cards/CardForms';
 import { PasswordLinkForm } from '../../PasswordLinkForm';
 
 export const metadata: Metadata = { title: 'One child' };
@@ -69,6 +70,7 @@ export default async function KidPage({ params }: { params: Promise<{ id: string
     <div className="quiet">
       <KeepFresh seconds={15} />
       <GrownUpHeader>
+        <Link href="/teacher/cards" className="inline-flex min-h-11 items-center hover:underline">Class cards</Link>
         <Link href="/teacher/settings" className="inline-flex min-h-11 items-center hover:underline">Settings</Link>
         <form action={signOutTeacher}><button type="submit" className="min-h-11 hover:underline">Sign out</button></form>
       </GrownUpHeader>
@@ -80,7 +82,7 @@ export default async function KidPage({ params }: { params: Promise<{ id: string
           <div className="min-w-0 grow basis-[min(100%,10rem)]">
             <h1 className="heading text-4xl [overflow-wrap:anywhere] sm:text-5xl">{kid.nickname}</h1>
             <p className="mt-1 text-lg">
-              Ages {kid.ageGroup.replace('-', ' to ')}{kid.isDemo ? ', pretend' : `, ${kid.parentName}'s family`}.{' '}
+              Ages {kid.ageGroup.replace('-', ' to ')}{kid.isDemo ? ', pretend' : kid.isClass ? `, ${kid.parentName}` : `, ${kid.parentName}'s family`}.{' '}
               {kid.here ? <strong>Here now</strong> : kid.lastSeenAt ? `Last here ${ago(kid.lastSeenAt, now)}` : 'Has not signed in yet'}
               {kid.current ? `, on mission ${kid.current}` : ', with all six missions finished'}.
             </p>
@@ -126,7 +128,22 @@ export default async function KidPage({ params }: { params: Promise<{ id: string
           ))}
         </section>
 
-        {!kid.isDemo && (
+        {kid.isClass && (
+          <section className="panel mt-6 grid gap-3 p-5 sm:p-6">
+            <h2 className="heading text-2xl">{kid.nickname}&rsquo;s card</h2>
+            <p>Lost or forgotten? A new card has new secret pictures, and the old one stops working. Their game and stickers stay.</p>
+            <NewCards who={{ kidId: kid.id }} label="Make a new card" />
+            <details>
+              <summary className="min-h-11 cursor-pointer py-2 font-semibold text-ink-soft">Remove {kid.nickname}</summary>
+              <div className="grid gap-3 pb-1">
+                <p>This deletes their game, their stickers and everything they told Beep. It can&rsquo;t be undone.</p>
+                <RemoveForGood who={{ kidId: kid.id }} label={`Remove ${kid.nickname}`} />
+              </div>
+            </details>
+          </section>
+        )}
+
+        {!kid.isDemo && !kid.isClass && (
           <details className="mt-6">
             <summary className="min-h-11 cursor-pointer py-2 font-semibold">Has {kid.parentName} forgotten their password?</summary>
             <div className="panel mt-2 p-5"><PasswordLinkForm kidId={kid.id} /></div>

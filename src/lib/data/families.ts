@@ -8,12 +8,13 @@ import { checkSecret, fingerprint, hashSecret, makeToken, newFamilyCode, readTok
 export const MAX_KIDS = 6;
 export const PICTURES_IN_CODE = 3;
 
-export type Family = { id: string; parentName: string; email: string; familyCode: string };
+/** A class that the teacher added is kept as a family too, but has no email: see classes.ts. */
+export type Family = { id: string; parentName: string; email: string | null; familyCode: string; isClass: boolean };
 export type Buddy = { id: string; nickname: string; buddy: Hero; buddyColour: Colour };
 
 export type NewKid = { nickname: string; ageGroup: AgeGroup; buddy: Hero; buddyColour: Colour; pictures: Item[] };
 
-const FAMILY = 'id, parent_name as "parentName", email, family_code as "familyCode"';
+const FAMILY = 'id, parent_name as "parentName", email, family_code as "familyCode", is_class as "isClass"';
 
 export function tidyEmail(value: unknown): string {
   const email = cleanText(value, 300).trim().toLowerCase();
@@ -57,7 +58,7 @@ const LINK_HOURS = 24;
 export async function newPasswordLink(who: { kidId: string } | { email: string }): Promise<{ parentName: string; email: string; token: string } | null> {
   const [where, value] = 'kidId' in who ? ['id = (select family_id from kids where id::text = $1)', who.kidId] : ['lower(email) = $1', who.email];
   const family = await queryOne<{ id: string; parentName: string; email: string; hash: string }>(
-    `select id, parent_name as "parentName", email, password_hash as hash from families where ${where} and not is_demo`, [value],
+    `select id, parent_name as "parentName", email, password_hash as hash from families where ${where} and not is_demo and not is_class`, [value],
   );
   /* It is tied to the old password, so the link stops working as soon as it has been used. */
   return family ? { parentName: family.parentName, email: family.email, token: makeToken('new-password', `${family.id} ${fingerprint(family.hash)}`, LINK_HOURS * 3600) } : null;
@@ -92,7 +93,7 @@ export const findFamilyByCode = (code: string) =>
   queryOne<Family>(`select ${FAMILY} from families where family_code = $1 and not is_demo`, [code]);
 
 export const listBuddies = (familyId: string) =>
-  query<Buddy>('select id, nickname, buddy, buddy_colour as "buddyColour" from kids where family_id = $1 order by created_at', [familyId]);
+  query<Buddy>('select id, nickname, buddy, buddy_colour as "buddyColour" from kids where family_id = $1 order by case when permission_at is null then created_at end, lower(nickname)', [familyId]);
 
 /** A nickname only: short, and nothing that looks like contact details. */
 export function tidyNickname(value: unknown): string {

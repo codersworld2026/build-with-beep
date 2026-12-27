@@ -52,7 +52,7 @@ function Name({ kid, now }: { kid: ClassKid; now: Date }) {
           <Link href={`/teacher/kid/${kid.id}`} className="link text-lg [overflow-wrap:anywhere] after:absolute after:inset-0">{kid.nickname}</Link>
           <HereDot here={kid.here} />
         </span>
-        <span className="block text-sm text-ink-soft">Ages {kid.ageGroup.replace('-', ' to ')}{kid.isDemo ? ', pretend' : `, ${kid.parentName}'s family`}</span>
+        <span className="block text-sm text-ink-soft">Ages {kid.ageGroup.replace('-', ' to ')}{kid.isDemo ? ', pretend' : kid.isClass ? `, ${kid.parentName}` : `, ${kid.parentName}'s family`}</span>
         <span className="block text-sm">{whereabouts(kid, now)}</span>
       </span>
     </span>
@@ -144,7 +144,7 @@ function FindAChild({ find, found }: { find: string; found: number }) {
       {/* The answer shows right under the box, so the page stays where it is. */}
       <Form action="/teacher/class" scroll={false} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <label htmlFor="find" className="w-full font-semibold sm:w-auto">Find a child</label>
-        <input key={find} id="find" name="find" type="search" defaultValue={find} maxLength={40} autoComplete="off" placeholder="Child or parent" className="field w-auto min-w-0 max-w-full flex-1 sm:max-w-64" />
+        <input key={find} id="find" name="find" type="search" defaultValue={find} maxLength={40} autoComplete="off" placeholder="Child, parent or class" className="field w-auto min-w-0 max-w-full flex-1 sm:max-w-64" />
         <FunButton type="submit" size="small" tone="sky">Find</FunButton>
       </Form>
       {find && (
@@ -194,6 +194,7 @@ export default async function ClassPage({ searchParams }: { searchParams: Promis
       <TimeZone used={timeZone} />
       <KeepFresh seconds={report.here > 0 ? 15 : 60} />
       <GrownUpHeader>
+        <Link href="/teacher/cards" className="inline-flex min-h-11 items-center hover:underline">Class cards</Link>
         <Link href="/teacher/settings" className="inline-flex min-h-11 items-center hover:underline">Settings</Link>
         <form action={signOutTeacher}><button type="submit" className="min-h-11 hover:underline">Sign out</button></form>
       </GrownUpHeader>
@@ -208,6 +209,10 @@ export default async function ClassPage({ searchParams }: { searchParams: Promis
               <h2 className="heading text-3xl">Nobody has joined yet</h2>
               <p className="max-w-prose text-lg">Send parents this link. They set up their child, and you see them here the moment they start.</p>
               <InviteLink />
+              <div className="mt-3 grid justify-items-start gap-2 border-t-2 border-line pt-5">
+                <p>Teaching a group? Add the children yourself and print a card for each one.</p>
+                <FunLink href="/teacher/cards" tone="sun">Make class cards</FunLink>
+              </div>
               <form action={addPretendClass} className="mt-3 grid justify-items-start gap-2 border-t-2 border-line pt-5">
                 <p>Want to see how this page looks with children in it?</p>
                 <FunButton type="submit" tone="leaf">Add a pretend class</FunButton>
@@ -246,6 +251,7 @@ export default async function ClassPage({ searchParams }: { searchParams: Promis
               <h2 className="heading text-2xl">Invite more families</h2>
               <p>Send parents this link. Their child shows up here as soon as they are added.</p>
               <InviteLink />
+              <p className="mt-2">Teaching a group? <Link href="/teacher/cards" className="link">Add the children yourself and print their cards</Link>.</p>
             </section>
           </>
         )}

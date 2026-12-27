@@ -17,7 +17,7 @@ export default async function PlayPage() {
     <div className="board flex flex-col">
       <header className="px-5 pt-5"><Logo /></header>
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-10 pt-24">
-        {buddies.length > 0 ? <BuddyPicker buddies={buddies} /> : family ? <NobodyYet /> : <FamilyCodeForm />}
+        {buddies.length > 0 ? <BuddyPicker buddies={buddies} /> : family ? <NobodyYet isClass={family.isClass} /> : <FamilyCodeForm />}
       </main>
     </div>
   );

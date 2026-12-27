@@ -18,6 +18,8 @@ The first time you run it, it makes a file called `.env.local` with your teacher
 | Parents | `/parents` | An account, their children, and a report for each day |
 | You | `/teacher` | Every child: what they are doing now, what they told Beep, and how long each mission took |
 
+There are two ways to add children. Send parents your link and they do it themselves, or open **Class cards**, type the nicknames and print a card for each child. For cards, you need every parent's permission first.
+
 Nobody has joined yet? Press **Add a pretend class** on your page to see it with children in it.
 
 It works on phones, tablets and computers. An iPhone or iPad needs iOS 15.4 or newer. Everything else needs a browser from 2022 or later.

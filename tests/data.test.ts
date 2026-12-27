@@ -27,7 +27,7 @@ const rewindClock = (kidId: string, seconds: number) =>
 
 test('a parent can sign in with the right password only', async () => {
   const id = await newFamily();
-  const { email } = (await getFamily(id))!;
+  const email = (await getFamily(id))!.email!;
   assert.equal(await checkParent(email, 'correct horse'), id);
   assert.equal(await checkParent(email, 'wrong horse'), null);
   assert.equal(await checkParent('nobody@example.com', 'correct horse'), null);

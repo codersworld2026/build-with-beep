@@ -14,7 +14,7 @@ type Cookie = { name: string; /** In seconds. */ lasts: number; why: string };
 export const COOKIES = {
   kid: { name: 'beep_kid', lasts: 30 * DAY, why: 'Keeps your child signed in.' },
   /* So kids only type the family code once. */
-  family: { name: 'beep_family', lasts: 180 * DAY, why: 'Remembers whose device this is, so children only type the family code once.' },
+  family: { name: 'beep_family', lasts: 180 * DAY, why: 'Remembers whose device this is, so children only type their code once.' },
   parent: { name: 'beep_parent', lasts: 12 * HOUR, why: 'Keeps you signed in.' },
   teacher: { name: 'beep_teacher', lasts: 12 * HOUR, why: 'Keeps the teacher signed in. Other people never get this one.' },
   zone: { name: 'beep_zone', lasts: 365 * DAY, why: 'Remembers your time zone, so “today” in your report means your today.' },
