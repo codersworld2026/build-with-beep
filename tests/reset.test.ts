@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { addKid, checkParent, createFamily, newPasswordLink, saveNewPassword, whoseLink } from '../src/lib/data/families.ts';
 import { makeToken, readToken } from '../src/lib/data/secrets.ts';
-import { changePasscode, checkPasscode, teacherIsSetUp, teacherMark } from '../src/lib/data/teacher.ts';
+import { canEmailTeacher, emailTeacher } from '../src/lib/email.ts';
+import { changePasscode, checkPasscode, passcodeToken, passcodeTokenWorks, teacherIsSetUp, teacherMark } from '../src/lib/data/teacher.ts';
 
 test('a parent can choose a new password with a link, once', async () => {
   const email = 'forgot@example.com';
@@ -50,4 +51,33 @@ test("the teacher can change their passcode, and Vercel's setting can always rep
   process.env.TEACHER_PASSCODE = 'short';
   assert.equal(teacherIsSetUp(), false);
   assert.equal(await checkPasscode('short'), false);
+});
+
+test('an emailed link stops working once the passcode changes', async () => {
+  process.env.TEACHER_PASSCODE = 'fourth-passcode';
+  const token = await passcodeToken();
+  assert.equal(await passcodeTokenWorks(token), true);
+  assert.equal(readToken('teacher', token), null, 'a link is not a sign-in');
+  for (const bad of ['', `${token}x`, makeToken('new-passcode', await teacherMark(), -1), makeToken('teacher', await teacherMark(), 60)]) assert.equal(await passcodeTokenWorks(bad), false);
+  await changePasscode('fifth-passcode');
+  assert.equal(await passcodeTokenWorks(token), false);
+});
+
+test('email only goes to the teacher, and only once it is set up', async (t) => {
+  const sent: { url: string; body: { to: string[] } }[] = [];
+  let ok = true;
+  t.mock.method(console, 'error', () => undefined);
+  t.mock.method(globalThis, 'fetch', async (url: string, init: { body: string }) => {
+    sent.push({ url, body: JSON.parse(init.body) });
+    return new Response('{}', { status: ok ? 200 : 403 });
+  });
+  assert.equal(canEmailTeacher(), false);
+  assert.equal(await emailTeacher('Hi', 'Hello'), false);
+  assert.equal(sent.length, 0);
+  process.env.RESEND_API_KEY = 'pretend';
+  process.env.TEACHER_EMAIL = 'teacher@example.com';
+  assert.equal(await emailTeacher('Hi', 'Hello'), true);
+  assert.deepEqual(sent[0].body.to, ['teacher@example.com']);
+  ok = false;
+  assert.equal(await emailTeacher('Hi', 'Hello'), false);
 });

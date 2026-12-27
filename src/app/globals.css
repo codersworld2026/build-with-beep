@@ -625,6 +625,26 @@ html[data-cards] {
   break-inside: avoid;
 }
 
+/* A child's own code, big enough to copy. */
+.kid-code {
+  width: fit-content;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.75rem;
+  background: var(--color-sun);
+  padding: 0.2rem 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  white-space: nowrap;
+}
+
+/* On a phone, a name and its code fit side by side. */
+@media (max-width: 30rem) {
+  li > .kid-code {
+    padding-inline: 0.5rem;
+    font-size: 0.95rem;
+  }
+}
+
 /* Only the cards go on the paper, six to a page, so they can be cut out. */
 @media print {
   @page {

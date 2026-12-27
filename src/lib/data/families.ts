@@ -90,7 +90,7 @@ export async function saveNewPassword(token: string, password: string): Promise<
 export const getFamily = (id: string) => queryOne<Family>(`select ${FAMILY} from families where id = $1`, [id]);
 
 export const findFamilyByCode = (code: string) =>
-  queryOne<Family>(`select ${FAMILY} from families where family_code = $1 and not is_demo`, [code]);
+  queryOne<Family>(`select ${FAMILY} from families where family_code = $1 and not is_demo and not is_class`, [code]);
 
 export const listBuddies = (familyId: string) =>
   query<Buddy>('select id, nickname, buddy, buddy_colour as "buddyColour" from kids where family_id = $1 order by case when permission_at is null then created_at end, lower(nickname)', [familyId]);
@@ -136,8 +136,8 @@ export async function addKid(familyId: string, kid: NewKid): Promise<string | nu
 }
 
 export async function checkPictures(familyId: string, kidId: string, pictures: Item[]): Promise<boolean> {
-  const kid = await queryOne<{ hash: string }>('select secret_hash as hash from kids where id::text = $1 and family_id = $2', [kidId, familyId]);
-  return kid ? checkSecret(pictures.join(','), kid.hash) : false;
+  const kid = await queryOne<{ hash: string | null }>('select secret_hash as hash from kids where id::text = $1 and family_id = $2', [kidId, familyId]);
+  return kid?.hash ? checkSecret(pictures.join(','), kid.hash) : false;
 }
 
 export async function changePictures(familyId: string, kidId: string, pictures: Item[]): Promise<boolean> {

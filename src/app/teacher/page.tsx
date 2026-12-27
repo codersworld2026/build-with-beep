@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { GrownUpHeader } from '@/components/grownups/GrownUpHeader';
+import { canEmailTeacher } from '@/lib/email';
 import { isTeacher } from '@/lib/session';
 import { PasscodeForm } from './PasscodeForm';
 
@@ -11,7 +12,7 @@ export default async function TeacherPage() {
   return (
     <div className="quiet">
       <GrownUpHeader />
-      <main className="mx-auto max-w-md px-5 py-10 sm:py-16"><PasscodeForm /></main>
+      <main className="mx-auto max-w-md px-5 py-10 sm:py-16"><PasscodeForm canEmail={canEmailTeacher()} /></main>
     </div>
   );
 }

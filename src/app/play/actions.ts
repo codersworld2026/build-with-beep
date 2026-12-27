@@ -2,8 +2,9 @@
 
 import { redirect } from 'next/navigation';
 import { allowAttempt, clearAttempts, returnAttempt } from '@/lib/data/attempts';
+import { findPupilByCode } from '@/lib/data/classes';
 import { checkPictures, findFamilyByCode, readPictures } from '@/lib/data/families';
-import { tidyFamilyCode } from '@/lib/data/secrets';
+import { tidyFamilyCode, tidyKidCode } from '@/lib/data/secrets';
 import { signedInId, signIn, signOut, visitor } from '@/lib/session';
 
 export type CodeState = { problem: string };
@@ -15,12 +16,20 @@ export async function enterFamilyCode(_before: CodeState, form: FormData): Promi
   if (!(await allowAttempt(`code:${from}`, 30, 10))) return { problem: 'That was a lot of tries. Wait 10 minutes, then have another go.' };
   if (!(await allowAttempt(`code-day:${from}`, 100, DAY))) return { problem: 'That was a lot of tries. Ask your grown-up to check the code, then try again tomorrow.' };
   const typed = form.get('code');
-  const code = tidyFamilyCode(typeof typed === 'string' ? typed : '');
+  const words = typeof typed === 'string' ? typed.slice(0, 100) : '';
+  const [code, own] = [tidyFamilyCode(words), tidyKidCode(words)];
+  const pupil = own ? await findPupilByCode(own) : undefined;
   const family = code ? await findFamilyByCode(code) : undefined;
-  if (!family) return { problem: "I don't know that code. Check it with your grown-up and try again." };
+  if (!pupil && !family) return { problem: "I don't know that code. Check it with your grown-up and try again." };
   await returnAttempt(`code:${from}`);
   await returnAttempt(`code-day:${from}`);
-  await signIn('family', family.id);
+  if (pupil) {
+    /* The next child on a shared computer types their own code. */
+    await signOut('family');
+    await signIn('kid', pupil.id);
+    redirect('/workshop');
+  }
+  await signIn('family', family!.id);
   redirect('/play');
 }
 

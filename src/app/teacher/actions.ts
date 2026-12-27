@@ -5,7 +5,8 @@ import { redirect } from 'next/navigation';
 import { allowAttempt, clearAttempts } from '@/lib/data/attempts';
 import { addDemoClass, removeDemoClass } from '@/lib/data/demo';
 import { newPasswordLink, tidyEmail } from '@/lib/data/families';
-import { changePasscode, checkPasscode, MIN_PASSCODE, teacherIsSetUp, teacherMark } from '@/lib/data/teacher';
+import { changePasscode, checkPasscode, LINK_MINUTES, MIN_PASSCODE, passcodeToken, passcodeTokenWorks, teacherIsSetUp, teacherMark } from '@/lib/data/teacher';
+import { emailTeacher, siteAddress } from '@/lib/email';
 import { readerToday, requireTeacher, signIn, signOut, visitor } from '@/lib/session';
 
 export async function signInTeacher(_before: { problem: string }, form: FormData): Promise<{ problem: string }> {
@@ -36,6 +37,26 @@ export async function newPasscode(_before: { problem: string; done?: boolean }, 
   /* Every other device is signed out, but not this one. */
   await signIn('teacher', await teacherMark());
   return { problem: '', done: true };
+}
+
+/** Always goes to the teacher's own address, whoever presses the button. */
+export async function emailPasscodeLink(): Promise<{ problem: string; done?: boolean }> {
+  if (!teacherIsSetUp()) return { problem: 'The teacher passcode has not been set up yet.' };
+  if (!(await allowAttempt('teacher-email', 5, 60))) return { problem: 'A few links have been sent already. Please check your email, or try again in an hour.' };
+  const link = `${siteAddress()}/teacher/new-passcode/${await passcodeToken()}`;
+  const sent = await emailTeacher('Choose a new passcode', `Hello,\n\nOpen this link to choose a new teacher passcode for Build with Beep:\n\n${link}\n\nIt works once, for ${LINK_MINUTES} minutes. If you didn't ask for it, you can ignore this email. Your passcode stays the same.\n`);
+  return sent ? { problem: '', done: true } : { problem: "The email couldn't be sent. Please try again in a few minutes." };
+}
+
+export async function chooseNewPasscode(token: string, _before: { problem: string }, form: FormData): Promise<{ problem: string }> {
+  if (!(await passcodeTokenWorks(String(token)))) return { problem: 'This link has run out. Please ask for a new one.' };
+  const next = String(form.get('next') ?? '').slice(0, 200).trim();
+  if (next.length < MIN_PASSCODE) return { problem: `Please choose a passcode with at least ${MIN_PASSCODE} characters.` };
+  await changePasscode(next);
+  /* Being locked out by wrong guesses shouldn't outlast a new passcode. */
+  for (const key of ['teacher', 'teacher-email', `teacher:${await visitor()}`]) await clearAttempts(key);
+  await signIn('teacher', await teacherMark());
+  redirect('/teacher/class');
 }
 
 export type PasswordLink = { problem: string; link?: { parentName: string; email: string; path: string } };

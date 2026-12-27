@@ -4,7 +4,7 @@
  * Changing TEACHER_PASSCODE later beats that again, so a forgotten passcode can always be replaced.
  */
 import { query, queryOne } from './db.ts';
-import { checkSecret, fingerprint, hashSecret, sameText } from './secrets.ts';
+import { checkSecret, fingerprint, hashSecret, makeToken, readToken, sameText } from './secrets.ts';
 
 export const MIN_PASSCODE = 10;
 
@@ -37,4 +37,14 @@ export async function changePasscode(passcode: string): Promise<void> {
 /** Goes in the teacher's cookie. It changes with the passcode, which signs out every other device. */
 export async function teacherMark(): Promise<string> {
   return fingerprint((await picked()) ?? fromSettings());
+}
+
+export const LINK_MINUTES = 30;
+
+/** For a link in an email. It is tied to the old passcode, so it stops working as soon as the passcode changes. */
+export const passcodeToken = async () => makeToken('new-passcode', await teacherMark(), LINK_MINUTES * 60);
+
+export async function passcodeTokenWorks(token: string): Promise<boolean> {
+  const mark = readToken('new-passcode', token);
+  return mark !== null && teacherIsSetUp() && sameText(mark, await teacherMark());
 }

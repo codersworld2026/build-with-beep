@@ -31,16 +31,21 @@ const CODE_WORDS =
    HIPPO JAM JELLY KITE KOALA LEMON LION LLAMA MANGO MAPLE MOON MOUSE NOODLE OTTER OWL PANDA PEACH PEAR PLUM PONY PUPPY RAIN RIVER
    ROBIN ROCKET SEAL SHELL SNAIL SPOON STAR SUN SWAN TIGER TOAST TRAIN TULIP WHALE ZEBRA`.split(/\s+/);
 
+const twoWords = () => `${CODE_WORDS[randomInt(CODE_WORDS.length)]}-${CODE_WORDS[randomInt(CODE_WORDS.length)]}`;
+
 /** A family code a seven-year-old can type, such as FROG-MOON-42. */
-export function newFamilyCode(): string {
-  const word = () => CODE_WORDS[randomInt(CODE_WORDS.length)];
-  return `${word()}-${word()}-${randomInt(10, 100)}`;
-}
+export const newFamilyCode = () => `${twoWords()}-${randomInt(10, 100)}`;
+
+/** One child's own code, such as FROG-MOON-4829. It opens their workshop by itself, so it is much harder to guess. */
+export const newKidCode = () => `${twoWords()}-${randomInt(1000, 10_000)}`;
 
 /** Accepts "frog moon 42", "Frog-Moon-42" and "frogmoon42" as the same code. */
-export function tidyFamilyCode(typed: string): string {
+export const tidyFamilyCode = (typed: string) => tidyCode(typed, /^([A-Z]+)(\d{2})$/);
+export const tidyKidCode = (typed: string) => tidyCode(typed, /^([A-Z]+)(\d{4})$/);
+
+function tidyCode(typed: string, shape: RegExp): string {
   const letters = typed.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const match = /^([A-Z]+)(\d{2})$/.exec(letters);
+  const match = shape.exec(letters);
   if (!match) return '';
   const word = CODE_WORDS.find((first) => match[1].startsWith(first) && CODE_WORDS.includes(match[1].slice(first.length)));
   return word ? `${word}-${match[1].slice(word.length)}-${match[2]}` : '';
@@ -50,7 +55,7 @@ export function tidyFamilyCode(typed: string): string {
 
 export type Role = 'kid' | 'parent' | 'teacher' | 'family';
 /** A new-password link is signed in the same way, but can never be used as a sign-in. */
-type Purpose = Role | 'new-password';
+type Purpose = Role | 'new-password' | 'new-passcode';
 
 function sessionSecret(): string {
   const secret = process.env.SESSION_SECRET ?? '';

@@ -24,18 +24,18 @@ export function FamilyCodeForm() {
       <input id="code" name="code" className="field text-center font-display text-2xl uppercase" placeholder="FROG-MOON-42" autoComplete="off" autoCapitalize="characters" spellCheck={false} required />
       <p className="font-semibold" role="alert">{state.problem}</p>
       <FunButton type="submit" size="big" next disabled={pending}>Let me in!</FunButton>
-      <p>It&rsquo;s on your card. No code yet? Ask your grown-up to set one up at the <a className="link" href="/parents">parents&rsquo; page</a>.</p>
+      <p>Your teacher or grown-up gives you your code. No code yet? Grown-ups can make one on the <a className="link" href="/parents">parents&rsquo; page</a>.</p>
     </form>
   );
 }
 
-/** The family or class is new, or its last child has been removed. */
-export function NobodyYet({ isClass }: { isClass: boolean }) {
+/** The family is new, or its last child has been removed. */
+export function NobodyYet() {
   return (
     <div className="card mx-auto flex w-full max-w-md flex-col items-center gap-3 p-6 text-center">
       <Beep className="-mt-24 w-32" />
       <h1 className="heading text-4xl">Nobody here yet!</h1>
-      <p className="text-lg">{isClass ? 'Ask your teacher to add you' : <>Ask your grown-up to <a className="link" href="/parents/add-child">add you</a></>}, then come back.</p>
+      <p className="text-lg">Ask your grown-up to <a className="link" href="/parents/add-child">add you</a>, then come back.</p>
       <OtherFamily />
     </div>
   );

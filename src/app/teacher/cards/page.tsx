@@ -7,7 +7,7 @@ import { requireTeacher } from '@/lib/session';
 import { signOutTeacher } from '../actions';
 import { NewClass } from './CardForms';
 
-export const metadata: Metadata = { title: 'Class cards' };
+export const metadata: Metadata = { title: 'Classes' };
 
 export default async function CardsPage() {
   await requireTeacher();
@@ -19,14 +19,14 @@ export default async function CardsPage() {
       </GrownUpHeader>
       <main className="mx-auto max-w-2xl px-5 py-6 sm:py-8">
         <Link href="/teacher/class" className="inline-flex min-h-11 items-center gap-2 font-semibold hover:underline"><BackIcon /> Your class</Link>
-        <h1 className="heading mt-2 text-4xl sm:text-5xl">Class cards</h1>
-        <p className="mt-3 text-lg text-pretty">Add the children yourself, print a card for each one, and hand them out. The card shows how to get in.</p>
+        <h1 className="heading mt-2 text-4xl sm:text-5xl">Classes</h1>
+        <p className="mt-3 text-lg text-pretty">Type the children&rsquo;s names and each one gets their own code. Give them their code, and it takes them straight to their page.</p>
         {classes.length > 0 && (
           <ul className="mt-6 grid gap-3">
             {classes.map((group) => (
               <li key={group.id} className="panel relative flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-4">
                 <Link href={`/teacher/cards/${group.id}`} className="link text-xl [overflow-wrap:anywhere] after:absolute after:inset-0">{group.name}</Link>
-                <span>{group.kids === 1 ? '1 child' : `${group.kids} children`}, code <strong className="font-display text-lg font-normal">{group.code}</strong></span>
+                <span>{group.kids === 1 ? '1 child' : `${group.kids} children`}</span>
               </li>
             ))}
           </ul>

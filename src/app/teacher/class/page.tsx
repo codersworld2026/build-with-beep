@@ -194,7 +194,7 @@ export default async function ClassPage({ searchParams }: { searchParams: Promis
       <TimeZone used={timeZone} />
       <KeepFresh seconds={report.here > 0 ? 15 : 60} />
       <GrownUpHeader>
-        <Link href="/teacher/cards" className="inline-flex min-h-11 items-center hover:underline">Class cards</Link>
+        <Link href="/teacher/cards" className="inline-flex min-h-11 items-center hover:underline">Classes</Link>
         <Link href="/teacher/settings" className="inline-flex min-h-11 items-center hover:underline">Settings</Link>
         <form action={signOutTeacher}><button type="submit" className="min-h-11 hover:underline">Sign out</button></form>
       </GrownUpHeader>
@@ -210,8 +210,8 @@ export default async function ClassPage({ searchParams }: { searchParams: Promis
               <p className="max-w-prose text-lg">Send parents this link. They set up their child, and you see them here the moment they start.</p>
               <InviteLink />
               <div className="mt-3 grid justify-items-start gap-2 border-t-2 border-line pt-5">
-                <p>Teaching a group? Add the children yourself and print a card for each one.</p>
-                <FunLink href="/teacher/cards" tone="sun">Make class cards</FunLink>
+                <p>Teaching a group? Type the children&rsquo;s names and get a code for each one.</p>
+                <FunLink href="/teacher/cards" tone="sun">Add a class</FunLink>
               </div>
               <form action={addPretendClass} className="mt-3 grid justify-items-start gap-2 border-t-2 border-line pt-5">
                 <p>Want to see how this page looks with children in it?</p>
@@ -251,7 +251,7 @@ export default async function ClassPage({ searchParams }: { searchParams: Promis
               <h2 className="heading text-2xl">Invite more families</h2>
               <p>Send parents this link. Their child shows up here as soon as they are added.</p>
               <InviteLink />
-              <p className="mt-2">Teaching a group? <Link href="/teacher/cards" className="link">Add the children yourself and print their cards</Link>.</p>
+              <p className="mt-2">Teaching a group? <Link href="/teacher/cards" className="link">Type their names and get a code for each one</Link>.</p>
             </section>
           </>
         )}

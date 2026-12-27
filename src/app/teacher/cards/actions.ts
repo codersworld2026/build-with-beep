@@ -3,19 +3,18 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { allowAttempt, clearAttempts } from '@/lib/data/attempts';
-import type { Card } from '@/lib/data/classes';
-import { addPupils, createClass, getClass, MAX_IN_CLASS, newCards, readAgeGroup, readNicknames, removeClass, removePupil, tidyClassName } from '@/lib/data/classes';
+import { addPupils, changeCode, createClass, getClass, MAX_IN_CLASS, readAgeGroup, readNicknames, removeClass, removePupil, tidyClassName } from '@/lib/data/classes';
 import { getFamily, listBuddies } from '@/lib/data/families';
 import { getKid } from '@/lib/data/progress';
 import { checkPasscode } from '@/lib/data/teacher';
 import { requireTeacher } from '@/lib/session';
 
-export type CardState = { problem: string; made?: { classId: string; name: string; code: string; cards: Card[] } };
+export type AddState = { problem: string; added?: number };
 
 const PERMISSION = 'Please tick the box. Every child needs a yes from their parent or guardian first.';
 const GONE = 'That is not there any more. Please go back to your class.';
 
-export async function makeClass(_before: CardState, form: FormData): Promise<CardState> {
+export async function makeClass(_before: AddState, form: FormData): Promise<AddState> {
   await requireTeacher();
   const name = tidyClassName(form.get('name'));
   const names = readNicknames(form.get('nicknames'));
@@ -26,14 +25,12 @@ export async function makeClass(_before: CardState, form: FormData): Promise<Car
   if (form.get('permission') !== 'yes') return { problem: PERMISSION };
   const id = await createClass(name);
   if (!id) return { problem: 'You have a lot of classes now. Please delete one you no longer need.' };
-  const cards = await addPupils(id, names, ageGroup);
-  const made = await getClass(id);
-  if (!cards || !made) return { problem: GONE };
+  await addPupils(id, names, ageGroup);
   revalidatePath('/teacher', 'layout');
-  return { problem: '', made: { classId: id, name: made.name, code: made.code, cards } };
+  redirect(`/teacher/cards/${id}`);
 }
 
-export async function addToClass(classId: string, _before: CardState, form: FormData): Promise<CardState> {
+export async function addToClass(classId: string, _before: AddState, form: FormData): Promise<AddState> {
   await requireTeacher();
   const group = await getClass(String(classId));
   if (!group) return { problem: GONE };
@@ -42,25 +39,17 @@ export async function addToClass(classId: string, _before: CardState, form: Form
   if (typeof names === 'string') return { problem: names };
   if (!ageGroup) return { problem: 'Please choose an age group.' };
   if (form.get('permission') !== 'yes') return { problem: PERMISSION };
-  const cards = await addPupils(group.id, names, ageGroup);
-  if (!cards) return { problem: `A class can have up to ${MAX_IN_CLASS} children.` };
+  if (!(await addPupils(group.id, names, ageGroup))) return { problem: `A class can have up to ${MAX_IN_CLASS} children.` };
   revalidatePath('/teacher', 'layout');
-  return { problem: '', made: { classId: group.id, name: group.name, code: group.code, cards } };
+  return { problem: '', added: names.length };
 }
 
-export async function remakeCards(who: { classId: string } | { kidId: string }): Promise<CardState> {
+/** For a lost code, or one that a friend has seen. */
+export async function newCode(kidId: string): Promise<{ problem: string; done?: boolean }> {
   await requireTeacher();
-  const classId = 'classId' in who ? String(who.classId) : (await getKid(String(who.kidId)))?.familyId;
-  const group = classId ? await getClass(classId) : undefined;
-  if (!group) return { problem: GONE };
-  const cards = await newCards('classId' in who ? { classId: group.id } : { kidId: String(who.kidId) });
-  if (cards.length === 0) return { problem: 'There is nobody to make a card for.' };
-  /* A child who was locked out by wrong guesses can use the new card straight away. */
-  for (const card of cards) {
-    await clearAttempts(`kid:${card.id}`);
-    await clearAttempts(`kid-day:${card.id}`);
-  }
-  return { problem: '', made: { classId: group.id, name: group.name, code: group.code, cards } };
+  if (!(await changeCode(String(kidId)))) return { problem: GONE };
+  revalidatePath('/teacher', 'layout');
+  return { problem: '', done: true };
 }
 
 /** Deleting can't be undone, and children are often near the teacher's computer, so it needs the passcode. */

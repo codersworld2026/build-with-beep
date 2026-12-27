@@ -1,36 +1,15 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { FunButton } from '@/components/ui/FunButton';
 import { useForm } from '@/lib/client/form';
-import type { CardState } from './actions';
-import { addToClass, makeClass, remakeCards, removeForGood } from './actions';
+import type { Pupil } from '@/lib/data/classes';
+import type { AddState } from './actions';
+import { addToClass, makeClass, newCode, removeForGood } from './actions';
 import { CardSheet } from './CardSheet';
 
 function Problem({ words }: { words: string }) {
   return <p role="alert" className={words ? 'rounded-xl border-2 border-ink bg-tomato/25 px-4 py-2 font-semibold' : 'hidden'}>{words}</p>;
-}
-
-type Maker = { action: (before: CardState, form: FormData) => Promise<CardState>; label: string; small?: boolean; children?: ReactNode; done?: (classId: string) => void };
-
-/** A form that ends with cards to print. Pressing Done brings back an empty form. */
-function CardMaker(props: Maker) {
-  const [round, setRound] = useState(0);
-  return <Round key={round} {...props} next={() => setRound(round + 1)} />;
-}
-
-function Round({ action, label, small, children, done, next }: Maker & { next: () => void }) {
-  const { form, state, pending } = useForm<CardState>(action, { problem: '' });
-  return (
-    <form {...form} className="grid justify-items-start gap-4">
-      {children}
-      <Problem words={state.problem} />
-      <FunButton type="submit" tone="leaf" size={small ? 'small' : 'normal'} disabled={pending}>{pending ? 'Making cards…' : label}</FunButton>
-      {state.made && <CardSheet made={state.made} onDone={() => { done?.(state.made!.classId); next(); }} />}
-    </form>
-  );
 }
 
 function Children() {
@@ -58,21 +37,70 @@ function Children() {
 }
 
 export function NewClass() {
-  const router = useRouter();
+  const { form, state, pending } = useForm<AddState>(makeClass, { problem: '' });
   return (
-    <CardMaker action={makeClass} label="Make the cards" done={(id) => router.push(`/teacher/cards/${id}`)}>
+    <form {...form} className="grid justify-items-start gap-4">
       <label className="grid w-full max-w-sm gap-1 font-semibold">
         A name for the class
         <input name="name" className="field font-normal" maxLength={40} placeholder="Tuesday club" autoComplete="off" required />
       </label>
       <Children />
-    </CardMaker>
+      <Problem words={state.problem} />
+      <FunButton type="submit" tone="leaf" disabled={pending}>{pending ? 'Making codes…' : 'Make their codes'}</FunButton>
+    </form>
   );
 }
 
-export const MoreChildren = ({ classId }: { classId: string }) => <CardMaker action={addToClass.bind(null, classId)} label="Make their cards"><Children /></CardMaker>;
+/** Adding children brings back an empty form, ready for the next ones. */
+export function MoreChildren({ classId }: { classId: string }) {
+  const [added, setAdded] = useState({ round: 0, count: 0 });
+  return (
+    <div className="grid gap-4">
+      <p role="status" className={added.count ? 'rounded-xl border-2 border-ink bg-leaf/30 px-4 py-2 font-semibold' : 'hidden'}>
+        {added.count === 1 ? 'Added 1 child. Their code is' : `Added ${added.count} children. Their codes are`} in the list above.
+      </p>
+      <MoreForm key={added.round} classId={classId} onAdded={(count) => setAdded(({ round }) => ({ round: round + 1, count }))} />
+    </div>
+  );
+}
 
-export const NewCards = ({ who, label }: { who: { classId: string } | { kidId: string }; label: string }) => <CardMaker action={remakeCards.bind(null, who)} label={label} small />;
+function MoreForm({ classId, onAdded }: { classId: string; onAdded: (count: number) => void }) {
+  const { form, state, pending } = useForm<AddState>(async (before, answers) => {
+    const next = await addToClass(classId, before, answers);
+    if (next.added) onAdded(next.added);
+    return next;
+  }, { problem: '' });
+  return (
+    <form {...form} className="grid justify-items-start gap-4">
+      <Children />
+      <Problem words={state.problem} />
+      <FunButton type="submit" tone="leaf" disabled={pending}>{pending ? 'Making codes…' : 'Make their codes'}</FunButton>
+    </form>
+  );
+}
+
+export function NewCode({ kidId, nickname }: { kidId: string; nickname: string }) {
+  const { form, state, pending } = useForm<{ problem: string; done?: boolean }>(newCode.bind(null, kidId), { problem: '' });
+  return (
+    <form {...form} className="grid justify-items-start gap-3">
+      <p role="status" className={state.done ? 'font-semibold' : 'hidden'}>Done. {nickname}&rsquo;s old code has stopped working.</p>
+      <Problem words={state.problem} />
+      <FunButton type="submit" size="small" tone="paper" disabled={pending}>{pending ? 'One moment…' : 'Make a new code'}</FunButton>
+    </form>
+  );
+}
+
+export function PrintCards({ name, pupils }: { name: string; pupils: Pupil[] }) {
+  const [open, setOpen] = useState(false);
+  const ready = pupils.filter((pupil) => pupil.code);
+  if (ready.length === 0) return null;
+  return (
+    <>
+      <FunButton size="small" tone="sky" onClick={() => setOpen(true)}>{pupils.length === 1 ? 'Print a card' : 'Print cards'}</FunButton>
+      {open && <CardSheet name={name} cards={ready} onDone={() => setOpen(false)} />}
+    </>
+  );
+}
 
 export function RemoveForGood({ who, label }: { who: { classId: string } | { kidId: string }; label: string }) {
   const { form, state, pending } = useForm(removeForGood.bind(null, who), { problem: '' });

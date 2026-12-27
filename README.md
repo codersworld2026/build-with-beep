@@ -18,7 +18,7 @@ The first time you run it, it makes a file called `.env.local` with your teacher
 | Parents | `/parents` | An account, their children, and a report for each day |
 | You | `/teacher` | Every child: what they are doing now, what they told Beep, and how long each mission took |
 
-There are two ways to add children. Send parents your link and they do it themselves, or open **Class cards**, type the nicknames and print a card for each child. For cards, you need every parent's permission first.
+There are two ways to add children. Send parents your link and they do it themselves, or open **Classes** and type the children's names. Each child gets their own code, such as FROG-MOON-4829, which takes them straight to their page. You can read the codes out or print them as cards. You need every parent's permission first.
 
 Nobody has joined yet? Press **Add a pretend class** on your page to see it with children in it.
 
@@ -70,7 +70,8 @@ It is at https://www.buildwithbeep.tech and has been live since 25 December 2026
 | Go back to an older version | In Vercel, open the project, then **Deployments**. On the last one that worked, open the menu and choose **Instant Rollback**. |
 | See the database | In Vercel, open the project, then **Storage**, then **Open in Supabase** |
 | Change the teacher passcode | On the website, open `/teacher`, then **Settings** |
-| Forgotten the teacher passcode | In Vercel, open **Settings**, then **Environment Variables**, and edit `TEACHER_PASSCODE`. Then put the website online again. The new one replaces any you chose on the website. |
+| Forgotten the teacher passcode | On `/teacher`, press **Forgotten your passcode?**, then **Email me a link**. If email isn't switched on, open Vercel, then **Settings**, then **Environment Variables**, and edit `TEACHER_PASSCODE`. Then put the website online again. The new one replaces any you chose on the website. |
+| Switch on the email link | Make a free account at resend.com and add the domain buildwithbeep.tech there. In Vercel, add `RESEND_API_KEY` (the key Resend gives you) and `TEACHER_EMAIL` (your address) for Production. Then put the website online again. |
 | A parent forgot their password | On your page, open their child or **Settings**, and make a new password link. Send it to the parent. It works once, for 24 hours. |
 | Switch on the donate button | In Vercel, open **Settings**, then **Environment Variables**, and add `DONATE_LINK` for Production, with the link of your Ko-fi page. Then put the website online again. To hide the button, take the setting away. |
 

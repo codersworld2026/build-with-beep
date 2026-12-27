@@ -33,7 +33,7 @@ export default function PrivacyPage() {
         <Part title="About your child">
           <Points of={[
             'The nickname and buddy you choose, and their age group',
-            'Their three secret pictures, saved scrambled',
+            'Their three secret pictures, saved scrambled. If a teacher added them, their own code instead',
             'The game they built and the stickers they won',
             'What they asked Beep for, word for word',
             'Which missions they worked on, and for how long',
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
 
         <Part title="How to delete it">
           <p>Sign in to your <Link href="/parents/report" className="link">report</Link>. Open the settings under a child&rsquo;s name to remove that child, or choose &ldquo;Delete my account&rdquo; at the bottom to remove everything. It goes straight away and can&rsquo;t be undone.</p>
-          <p>If a teacher added your child and gave them a card, you don&rsquo;t have an account here. Ask the teacher to show you what is kept, or to delete it. They should ask for your permission before they add your child.</p>
+          <p>If a teacher added your child and gave them a code, you don&rsquo;t have an account here. Ask the teacher to show you what is kept, or to delete it. They should ask for your permission before they add your child.</p>
         </Part>
 
         <p>If you have a question about any of this, please ask the teacher who invited you.</p>

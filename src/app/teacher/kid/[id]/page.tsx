@@ -9,13 +9,14 @@ import { Art } from '@/components/ui/Art';
 import { BackIcon } from '@/components/ui/icons';
 import type { Told } from '@/lib/beep/build';
 import { ago, clockIn, dayIn, dayName, HOME_ZONE, placeOf, shortTime } from '@/lib/data/days';
+import { getPupil } from '@/lib/data/classes';
 import type { TimelineEntry } from '@/lib/data/reports';
 import { kidTimeline } from '@/lib/data/reports';
 import { heroUrl } from '@/lib/game/art';
 import { getLesson, LESSON_COUNT, LESSONS } from '@/lib/lessons';
 import { readerToday, requireTeacher } from '@/lib/session';
 import { signOutTeacher } from '../../actions';
-import { NewCards, RemoveForGood } from '../../cards/CardForms';
+import { NewCode, PrintCards, RemoveForGood } from '../../cards/CardForms';
 import { PasswordLinkForm } from '../../PasswordLinkForm';
 
 export const metadata: Metadata = { title: 'One child' };
@@ -49,6 +50,7 @@ export default async function KidPage({ params }: { params: Promise<{ id: string
   const found = await kidTimeline((await params).id);
   if (!found) notFound();
   const { kid, timeline, more } = found;
+  const pupil = kid.isClass ? await getPupil(kid.id) : undefined;
   const { timeZone } = await readerToday();
   const now = new Date();
   const zone = kid.timeZone ?? HOME_ZONE;
@@ -70,7 +72,7 @@ export default async function KidPage({ params }: { params: Promise<{ id: string
     <div className="quiet">
       <KeepFresh seconds={15} />
       <GrownUpHeader>
-        <Link href="/teacher/cards" className="inline-flex min-h-11 items-center hover:underline">Class cards</Link>
+        <Link href="/teacher/cards" className="inline-flex min-h-11 items-center hover:underline">Classes</Link>
         <Link href="/teacher/settings" className="inline-flex min-h-11 items-center hover:underline">Settings</Link>
         <form action={signOutTeacher}><button type="submit" className="min-h-11 hover:underline">Sign out</button></form>
       </GrownUpHeader>
@@ -128,11 +130,13 @@ export default async function KidPage({ params }: { params: Promise<{ id: string
           ))}
         </section>
 
-        {kid.isClass && (
+        {pupil && (
           <section className="panel mt-6 grid gap-3 p-5 sm:p-6">
-            <h2 className="heading text-2xl">{kid.nickname}&rsquo;s card</h2>
-            <p>Lost or forgotten? A new card has new secret pictures, and the old one stops working. Their game and stickers stay.</p>
-            <NewCards who={{ kidId: kid.id }} label="Make a new card" />
+            <h2 className="heading text-2xl">{kid.nickname}&rsquo;s code</h2>
+            {pupil.code && <p className="kid-code">{pupil.code}</p>}
+            <PrintCards name={kid.parentName} pupils={[pupil]} />
+            <p>Has someone else seen it? Make a new code and this one stops working. Their game and stickers stay.</p>
+            <NewCode kidId={kid.id} nickname={kid.nickname} />
             <details>
               <summary className="min-h-11 cursor-pointer py-2 font-semibold text-ink-soft">Remove {kid.nickname}</summary>
               <div className="grid gap-3 pb-1">
