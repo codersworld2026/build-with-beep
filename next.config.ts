@@ -11,7 +11,7 @@ const homeNetwork = () =>
     .map((address) => address.address);
 
 /* The one page that may show another company's form, for grown-ups who want to donate. */
-const COFFEE = 'https://buymeacoffee.com https://www.buymeacoffee.com';
+const FORMS = 'https://ko-fi.com https://buymeacoffee.com https://www.buymeacoffee.com';
 
 /* The page may only load things from this site, so a child's words can't be sent anywhere else. */
 const contentSecurityPolicy = [
@@ -48,7 +48,7 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
-      { source: '/donate', headers: [{ key: 'Content-Security-Policy', value: `${contentSecurityPolicy}; frame-src ${COFFEE}` }] },
+      { source: '/donate', headers: [{ key: 'Content-Security-Policy', value: `${contentSecurityPolicy}; frame-src ${FORMS}` }] },
     ];
   },
 };

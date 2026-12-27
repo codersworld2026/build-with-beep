@@ -70,7 +70,7 @@ It is at https://www.buildwithbeep.tech and has been live since 25 December 2026
 | Change the teacher passcode | On the website, open `/teacher`, then **Settings** |
 | Forgotten the teacher passcode | In Vercel, open **Settings**, then **Environment Variables**, and edit `TEACHER_PASSCODE`. Then put the website online again. The new one replaces any you chose on the website. |
 | A parent forgot their password | On your page, open their child or **Settings**, and make a new password link. Send it to the parent. It works once, for 24 hours. |
-| Switch on the donate button | In Vercel, open **Settings**, then **Environment Variables**, and add `DONATE_LINK` for Production, with the link of your Buy Me a Coffee page. Then put the website online again. To hide the button, take the setting away. |
+| Switch on the donate button | In Vercel, open **Settings**, then **Environment Variables**, and add `DONATE_LINK` for Production, with the link of your Ko-fi page. Then put the website online again. To hide the button, take the setting away. |
 
 The code is kept at https://github.com/codersworld2026/build-with-beep, which anyone can read. The passcodes and the practice database never go there.
 
@@ -82,7 +82,7 @@ If you change the database, add a new file to `supabase/migrations`. It runs by 
 
 ### Donations
 
-The donate button sits in the parents' part of the front page and at the bottom of the parents' report. It never shows on the children's own screens, and it stays hidden everywhere until `DONATE_LINK` is set. The Buy Me a Coffee form opens inside this website, once somebody presses the button. The money goes straight to your own account there, and this website never sees anyone's card.
+The donate button sits in the parents' part of the front page and at the bottom of the parents' report. It never shows on the children's own screens, and it stays hidden everywhere until `DONATE_LINK` is set. The Ko-fi form opens inside this website, once somebody presses the button. The money goes straight to your own account there, and this website never sees anyone's card.
 
 ### Cookies
 

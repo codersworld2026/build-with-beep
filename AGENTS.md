@@ -25,7 +25,7 @@ A website that teaches children aged 7 to 15 how to build with AI. The README sa
 - A change to the tables is a new file in `supabase/migrations`, never an edit to an old one. `scripts/migrate.mjs` runs it during the live build. Every table needs row level security.
 - Don't run `vercel env pull`. It replaces `.env.local`, which holds the owner's passcode for this Mac.
 - Never point this Mac at the live database. It holds real children's progress.
-- The donate button is for grown-ups. It must never show on a child's screen, and it stays hidden until `DONATE_LINK` is set. The Buy Me a Coffee form opens inside `/donate`, only after a press. Links to `/donate` need `target="_top"`, because only that page may show the form (see `next.config.ts`).
+- The donate button is for grown-ups. It must never show on a child's screen, and it stays hidden until `DONATE_LINK` is set. The Ko-fi form opens inside `/donate`, only after a press. Links to `/donate` need `target="_top"`, because only that page may show the form (see `next.config.ts`).
 - `src/lib/cookies.ts` lists every cookie, and the privacy page shows that list. A cookie for adverts or for counting visitors needs people to say yes first, so the cookie sign would have to change.
 - The site has to work on old tablets: Safari 15.4, and Chrome, Edge and Firefox 100. The list is in `package.json`. The build throws away a plain CSS fallback, so put the newer rule inside `@supports` instead.
 

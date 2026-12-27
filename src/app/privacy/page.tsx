@@ -71,7 +71,7 @@ export default function PrivacyPage() {
 
         {donations && (
           <Part title="If you donate">
-            {donations.frame && <p>The form belongs to {donations.service}, and only loads if you press the button on our donate page. From then on, {donations.service} and the company that handles its payments can leave their own cookies on your device.</p>}
+            {donations.frame && <p>The form belongs to {donations.service}, and only loads if you press the button on our donate page. From then on, {donations.service} and the companies it works with, such as PayPal, Stripe and Google, can leave their own cookies on your device.</p>}
             <p>{donations.service} takes the payment, so your card details never reach us. {donations.service} tells us who gave and how much. We don&rsquo;t connect that to your account here, or to your child.</p>
           </Part>
         )}

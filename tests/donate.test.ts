@@ -13,8 +13,8 @@ test('there is no donate button until there is a safe link', () => {
 });
 
 test('the page names the payment service people will see', () => {
-  assert.deepEqual(donatePlace(' https://ko-fi.com/beep '), { link: 'https://ko-fi.com/beep', service: 'Ko-fi', frame: null });
-  assert.deepEqual(donatePlace('ko-fi.com/beep'), { link: 'https://ko-fi.com/beep', service: 'Ko-fi', frame: null });
+  assert.deepEqual(donatePlace(' https://buy.stripe.com/beep '), { link: 'https://buy.stripe.com/beep', service: 'Stripe', frame: null });
+  assert.deepEqual(donatePlace('ko-fi.com/beep'), { link: 'https://ko-fi.com/beep', service: 'Ko-fi', frame: 'https://ko-fi.com/beep/?hidefeed=true&widget=true&embed=true' });
   assert.equal(donatePlace('https://buy.stripe.com/abc123')?.service, 'Stripe');
   assert.equal(donatePlace('https://www.paypal.com/donate/?hosted_button_id=ABC')?.service, 'PayPal');
   assert.equal(donatePlace('https://www.example.org/give')?.service, 'example.org');
@@ -27,7 +27,7 @@ test('Buy Me a Coffee opens inside our own page', () => {
   const form = 'https://buymeacoffee.com/widget/page/beep?color=%237C4DFF';
   for (const link of ['https://buymeacoffee.com/beep', 'https://www.buymeacoffee.com/beep/', 'buymeacoffee.com/beep?new=1', 'https://coff.ee/beep']) assert.equal(donatePlace(link)?.frame, form, link);
   /* Without a name there is nobody to pay. */
-  for (const link of ['https://buymeacoffee.com', 'https://buymeacoffee.com/', 'https://buymeacoffee.com/a/b']) assert.equal(donatePlace(link), null, link);
+  for (const link of ['https://buymeacoffee.com', 'https://buymeacoffee.com/', 'https://buymeacoffee.com/a/b', 'https://ko-fi.com']) assert.equal(donatePlace(link), null, link);
   assert.equal(donatePlace('https://buymeacoffee.com.example.org/beep')?.frame, null);
 });
 
