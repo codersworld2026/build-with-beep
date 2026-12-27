@@ -1,0 +1,22 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets: never commit these
+.env*
+!.env.example
+
+# the local practice database, which holds children's progress
+/.data/
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+.vercel

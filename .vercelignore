@@ -1,0 +1,9 @@
+# What stays on this computer. When this file exists, Vercel reads it instead of .gitignore.
+/.data
+/.env*
+/.next
+/node_modules
+/pictures
+/tests
+*.tsbuildinfo
+.DS_Store

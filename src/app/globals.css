@@ -1,0 +1,603 @@
+@import 'tailwindcss';
+
+/* A phone held sideways, or a small window that has been zoomed in. */
+@custom-variant short (@media (max-height: 34rem) and (orientation: landscape));
+
+@theme {
+  --color-ink: #22114a;
+  --color-ink-soft: #5b4d7c;
+  --color-paper: #ffffff;
+  --color-mist: #f4f0ff;
+  --color-line: #ded5f3;
+  --color-sky: #4cb9f5;
+  --color-sun: #ffcb2e;
+  --color-tomato: #ff6f61;
+  --color-leaf: #4fd694;
+  --color-grape: #b08bff;
+  --color-bubble: #ff93cc;
+  --color-tang: #ff9f4a;
+  --color-bar: #6a4ce2;
+
+  --font-display: var(--font-bagel), 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-body: var(--font-lexend), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --screen: 100vh;
+}
+
+/* On a phone this leaves out the browser's own bars. Older browsers don't know it. */
+@supports (height: 1dvh) {
+  :root {
+    --screen: 100dvh;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 1rem;
+}
+
+/* Pulling down on a phone loads the page again, which would lose a half-finished mission. */
+html:has(.board) {
+  overscroll-behavior-y: contain;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-sky);
+  line-height: 1.5;
+  /* A very long name goes onto a second line, and never pushes the page sideways. */
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer base {
+  /* Columns never grow wider than the page, however long or large the words in them are. */
+  .grid > * {
+    min-width: 0;
+  }
+}
+
+/* Only people who haven't pressed OK yet see the cookie sign. */
+.cookie-sign {
+  display: none;
+}
+
+html[data-new-here] .cookie-sign {
+  display: flex;
+}
+
+/* Room to scroll, so the cookie sign never hides the last button on a page. */
+html[data-new-here]:has(.cookie-sign) {
+  scroll-padding-bottom: 13rem;
+}
+
+html[data-new-here]:has(.cookie-sign) :is(.board, .quiet) {
+  padding-bottom: 13rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* A slow press on a picture button still presses it. Phones would offer to save the picture instead. */
+:is(button, .btn, .board a) {
+  -webkit-touch-callout: none;
+}
+
+:is(button, a) img {
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 4px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* Focus moves here when a mission reaches its next step. It isn't something to press. */
+main:focus-visible,
+[role='group']:focus-visible {
+  outline: none;
+}
+
+/* ── The workshop wall: a pegboard in the colour of the mission ───────────── */
+
+.board {
+  --board: var(--color-sky);
+  min-height: var(--screen);
+  background-color: var(--board);
+  background-image: radial-gradient(circle, rgb(34 17 74 / 0.2) 0 2.6px, transparent 3.2px);
+  background-size: 30px 30px;
+}
+
+.game-header {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 64rem;
+  margin-inline: auto;
+  padding: 1rem clamp(1rem, 3vw, 1.5rem) 0;
+}
+
+/* When someone has set their words to be very large, the name gets a line of its own under the buttons. */
+@container (max-width: 15rem) {
+  .game-header > :not(.btn) {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+/* On a phone held sideways the buttons sit beside the game, so the game can use the whole height. */
+@media (max-height: 34rem) and (orientation: landscape) {
+  .game-header-aside {
+    position: absolute;
+    inset: 0 0 auto;
+    pointer-events: none;
+  }
+
+  .game-header-aside > .btn {
+    pointer-events: auto;
+  }
+
+  .game-header-aside > :not(.btn) {
+    visibility: hidden;
+  }
+}
+
+/* The game is as tall as the screen allows, and never so narrow that its words don't fit. */
+.game-stage {
+  width: 100%;
+  min-width: min(100%, 17rem);
+  max-width: min(27rem, (var(--screen) - 11rem) * 0.75);
+}
+
+@media (max-height: 34rem) and (orientation: landscape) {
+  .game-stage {
+    min-width: 0;
+    max-width: calc((var(--screen) - 2.25rem) * 0.75);
+  }
+}
+
+/* ── Lettering that looks like a die-cut sticker ──────────────────────────── */
+
+.sticker-text {
+  font-family: var(--font-display);
+  color: #fff;
+  line-height: 1.02;
+  letter-spacing: 0.005em;
+  text-wrap: balance;
+  /* An outline made of shadows. Older browsers would draw a real one on top of the letters, and hide them. */
+  text-shadow:
+    0.085em 0 var(--color-ink), 0.079em 0.033em var(--color-ink), 0.06em 0.06em var(--color-ink), 0.033em 0.079em var(--color-ink),
+    0 0.085em var(--color-ink), -0.033em 0.079em var(--color-ink), -0.06em 0.06em var(--color-ink), -0.079em 0.033em var(--color-ink),
+    -0.085em 0 var(--color-ink), -0.079em -0.033em var(--color-ink), -0.06em -0.06em var(--color-ink), -0.033em -0.079em var(--color-ink),
+    0 -0.085em var(--color-ink), 0.033em -0.079em var(--color-ink), 0.06em -0.06em var(--color-ink), 0.079em -0.033em var(--color-ink),
+    0.085em 0.08em var(--color-ink), 0.079em 0.113em var(--color-ink), 0.06em 0.14em var(--color-ink), 0.033em 0.159em var(--color-ink),
+    0 0.165em var(--color-ink), -0.033em 0.159em var(--color-ink), -0.06em 0.14em var(--color-ink), -0.079em 0.113em var(--color-ink),
+    -0.085em 0.08em var(--color-ink);
+}
+
+/* Chrome learned to draw an outline behind the letters in the same version as light-dark(). */
+@supports (color: light-dark(white, black)) {
+  .sticker-text {
+    -webkit-text-stroke: 0.17em var(--color-ink);
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+    text-shadow: 0 0.08em 0 var(--color-ink);
+  }
+}
+
+.heading {
+  font-family: var(--font-display);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.die-cut {
+  filter: drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff)
+    drop-shadow(0 4px 0 rgb(34 17 74 / 0.28));
+}
+
+/* ── Buttons ──────────────────────────────────────────────────────────────── */
+
+.btn {
+  --tone: var(--color-sun);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  max-width: 100%;
+  min-height: 3.5rem;
+  padding: 0.65rem min(1.6rem, 7vw) 0.75rem;
+  border: 3.5px solid var(--color-ink);
+  border-radius: 1.35rem;
+  background: var(--tone);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  line-height: 1.1;
+  text-align: center;
+  box-shadow: 0 6px 0 var(--color-ink), inset 0 4px 0 rgb(255 255 255 / 0.45);
+  transition: transform 120ms cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 120ms, background-color 160ms;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-3px) rotate(-1.2deg);
+  box-shadow: 0 9px 0 var(--color-ink), inset 0 4px 0 rgb(255 255 255 / 0.45);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(5px) scale(1.03, 0.92);
+  box-shadow: 0 1px 0 var(--color-ink), inset 0 4px 0 rgb(255 255 255 / 0.45);
+}
+
+.btn:disabled {
+  background: #d9d3ea;
+  color: var(--color-ink-soft);
+  box-shadow: 0 3px 0 var(--color-ink-soft);
+  border-color: var(--color-ink-soft);
+}
+
+.btn-big {
+  min-height: 4.75rem;
+  padding: 0.9rem min(2.4rem, 10vw) 1.05rem;
+  border-radius: 1.75rem;
+  font-size: clamp(1.6rem, 5vw, 2.1rem);
+}
+
+.btn-small {
+  min-height: 2.9rem;
+  padding: 0.4rem 1rem 0.5rem;
+  border-width: 3px;
+  border-radius: 1rem;
+  font-size: 1.05rem;
+  box-shadow: 0 4px 0 var(--color-ink), inset 0 3px 0 rgb(255 255 255 / 0.45);
+}
+
+.btn-round {
+  width: 3.25rem;
+  min-height: 3.25rem;
+  padding: 0;
+  border-radius: 999px;
+}
+
+/* Covers a button's words with three bouncing dots. It waits a moment, so a quick page never shows it. */
+.on-its-way {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  border-radius: inherit;
+  background: var(--tone);
+  animation: appear 120ms 300ms both;
+}
+
+.on-its-way i {
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 999px;
+  background: currentColor;
+  animation: hop 900ms ease-in-out infinite;
+}
+
+.btn-round .on-its-way i {
+  width: 0.28em;
+  height: 0.28em;
+}
+
+.on-its-way i:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.on-its-way i:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hop {
+  30% {
+    transform: translateY(-0.45em);
+  }
+  60% {
+    transform: none;
+  }
+}
+
+/* The next thing to press breathes a little, so it is easy to find. */
+.btn-next {
+  animation: breathe 1.9s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+/* A name inside a button. However long it is, the button stays on the page. */
+.btn-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── Picture tiles ────────────────────────────────────────────────────────── */
+
+/* At most --columns across, and fewer when someone has set their words to be very large. */
+.tiles {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(max(var(--least, 5.25rem), (100% - (var(--columns) - 1) * 0.75rem) / var(--columns)), 1fr));
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.3rem;
+  padding: 0.6rem 0.35rem 0.55rem;
+  border: 3.5px solid var(--color-ink);
+  border-radius: 1.3rem;
+  background: #fff;
+  box-shadow: 0 5px 0 var(--color-ink);
+  font-weight: 600;
+  font-size: 0.98rem;
+  line-height: 1.15;
+  text-align: center;
+  transition: transform 130ms cubic-bezier(0.3, 1.8, 0.5, 1), box-shadow 130ms, background-color 130ms;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.tile:hover {
+  transform: translateY(-4px) rotate(1.5deg);
+  box-shadow: 0 9px 0 var(--color-ink);
+}
+
+.tile:nth-child(even):hover {
+  transform: translateY(-4px) rotate(-1.5deg);
+}
+
+.tile:active {
+  transform: translateY(4px) scale(1.03, 0.94);
+  box-shadow: 0 1px 0 var(--color-ink);
+}
+
+.tile[aria-pressed='true'] {
+  background: var(--color-sun);
+}
+
+/* ── Cards, bubbles and fields ────────────────────────────────────────────── */
+
+.card {
+  border: 3.5px solid var(--color-ink);
+  border-radius: 1.75rem;
+  background: #fff;
+  box-shadow: 0 7px 0 var(--color-ink);
+}
+
+.bubble {
+  position: relative;
+  border: 3.5px solid var(--color-ink);
+  border-radius: 1.6rem;
+  background: #fff;
+  padding: 1rem 1.25rem;
+}
+
+/* The tail points left, at Beep. */
+.bubble::before {
+  content: '';
+  position: absolute;
+  left: -15px;
+  top: 2rem;
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  border-left: 3.5px solid var(--color-ink);
+  border-bottom: 3.5px solid var(--color-ink);
+  border-bottom-left-radius: 6px;
+  transform: rotate(45deg);
+}
+
+.field {
+  width: 100%;
+  min-height: 3.25rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 1rem;
+  background: #fff;
+  padding: 0.6rem 1rem;
+  font-size: 1.1rem;
+}
+
+.field:focus-visible {
+  outline: 4px solid var(--color-sun);
+  outline-offset: 1px;
+}
+
+.field::placeholder {
+  color: #766a93;
+}
+
+/* ── Pages for grown-ups: the same ink and shapes, turned down ────────────── */
+
+.quiet {
+  min-height: var(--screen);
+  background: var(--color-mist);
+}
+
+.panel {
+  border: 2px solid var(--color-ink);
+  border-radius: 1.25rem;
+  background: #fff;
+}
+
+.link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration-thickness: 4px;
+}
+
+/* ── Movement ─────────────────────────────────────────────────────────────── */
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-5deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.07) rotate(1.5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes slap {
+  0% {
+    opacity: 0;
+    transform: scale(2.4) rotate(-24deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.9) rotate(4deg);
+  }
+  75% {
+    transform: scale(1.06) rotate(-3deg);
+  }
+  100% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes talk {
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+
+@keyframes glow {
+  50% {
+    fill: #fff4c2;
+  }
+}
+
+@keyframes wobble {
+  25% {
+    transform: rotate(-4deg);
+  }
+  75% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pop-in {
+  animation: pop-in 460ms cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+.slide-up {
+  animation: slide-up 380ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.slap {
+  animation: slap 640ms cubic-bezier(0.3, 1.2, 0.5, 1) 200ms both;
+}
+
+.wobble {
+  animation: wobble 260ms ease-in-out 3;
+}
+
+.bob {
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+.beep-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 4.6s infinite;
+}
+
+.beep-mouth-talk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: talk 260ms ease-in-out infinite;
+}
+
+.beep-light {
+  animation: glow 1.4s ease-in-out infinite;
+}
+
+.gear {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
