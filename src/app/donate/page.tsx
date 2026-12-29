@@ -19,8 +19,8 @@ export default function DonatePage() {
       <main className="mx-auto grid max-w-2xl grid-cols-1 gap-7 px-5 py-8 text-lg sm:py-12">
         <div className="panel grid justify-items-center gap-5 p-6 text-center sm:p-10">
           <Art src={itemUrl('heart')} className="bob w-24" />
-          <h1 className="heading text-4xl sm:text-5xl">Say thank you</h1>
-          <p className="max-w-md text-pretty">Build with Beep is free for every family. If you like it, you can give a little money. Any amount is welcome, and you never have to.</p>
+          <h1 className="heading text-4xl sm:text-5xl">Thank you for being here</h1>
+          <p className="max-w-md text-pretty">I hope Build with Beep makes your family smile. If you&rsquo;d ever like to share a coffee, that&rsquo;s very kind. If not, enjoying it is plenty.</p>
           {place.frame ? (
             <CoffeeForm frame={place.frame} service={place.service} />
           ) : (
@@ -34,8 +34,8 @@ export default function DonatePage() {
           <h2 className="heading text-2xl">Good to know</h2>
           <ul className="mt-3 grid list-disc gap-1.5 pl-6">
             <li>This page is for grown-ups. If you are a child, please leave it to them.</li>
-            <li>Your donation goes to the teacher who runs Build with Beep.</li>
-            <li>It changes nothing for your child. All six missions are free, whether you give or not.</li>
+            <li>A coffee is a gift to the teacher who runs Build with Beep.</li>
+            <li>It changes nothing for your child. All six missions are free either way.</li>
             <li>{place.service} takes the payment, so we never see your card details.</li>
             <li>Build with Beep is not a charity, so Gift Aid can&rsquo;t be added.</li>
           </ul>
